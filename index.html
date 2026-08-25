@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#191932">
+<title>每日默写 · 词怪大冒险</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="wrap">
+  <header class="marquee">
+    <span class="logo"><b>每日默写</b><i>词怪大冒险</i></span>
+    <span class="hdr-streak" id="hdr-streak"></span>
+  </header>
+  <main>
+    <section id="view-today" class="view"></section>
+    <section id="view-stats" class="view"></section>
+    <section id="view-calendar" class="view"></section>
+    <section id="view-wrongbook" class="view"></section>
+  </main>
+  <footer class="credit">成绩存于本机浏览器 · 词表：初中英语 1600 词</footer>
+</div>
+<nav class="menu">
+  <a href="#today" data-view="today">闯关</a>
+  <a href="#stats" data-view="stats">战绩</a>
+  <a href="#calendar" data-view="calendar">日志</a>
+  <a href="#wrongbook" data-view="wrongbook">图鉴<span class="tab-badge" id="wb-count" hidden>0</span></a>
+</nav>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
