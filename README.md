@@ -16,6 +16,8 @@
 
 无需构建，双击 `index.html` 即玩；成绩保存在浏览器 localStorage。
 
+**iOS 全屏玩法**：用 Safari 打开 → 分享 → 添加到主屏幕，之后从主屏幕图标启动即为全屏模式（无地址栏）。
+
 调试参数：`index.html?date=YYYY-MM-DD` 模拟指定日期 · `?reset=1` 清空存档。
 
 ## 文件
