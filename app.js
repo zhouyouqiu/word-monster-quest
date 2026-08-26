@@ -388,7 +388,8 @@ function renderToday() {
 }
 
 function doneHTML(rec) {
-  const stars = rec.total > 0 ? (rec.firstTry === rec.total ? 3 : rec.passed === rec.total ? 2 : 1) : 1;
+  let stars = 0;
+  if (rec.total > 0 && rec.passed > 0) stars = rec.firstTry === rec.total ? 3 : rec.passed === rec.total ? 2 : 1;
   const hintN = rec.passed - rec.firstTry;
   const wrongN = rec.total - rec.passed;
   const starsRow = [1, 2, 3].map(i =>
