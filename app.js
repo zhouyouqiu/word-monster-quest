@@ -68,7 +68,7 @@ const SPRITES = {
   heart: { pal: { R: "#ff5d5d", W: "#ffb3b0" }, rows: HEART_ROWS },
   heart0: { pal: { R: "#34345c", W: "#3f3f6e" }, rows: HEART_ROWS },
   star: { pal: { Y: "#ffcd4d" }, rows: STAR_ROWS },
-  star0: { pal: { Y: "#2c2c50" }, rows: STAR_ROWS },
+  star0: { pal: { Y: "#4e4e7c" }, rows: STAR_ROWS },
   flame: {
     pal: { O: "#ff8a3d", Y: "#ffd94d" },
     rows: ["..O..", ".OO..", ".OYO.", "OOYOO", "OYYYO", ".OOO."]
@@ -380,7 +380,7 @@ function renderToday() {
 }
 
 function doneHTML(rec) {
-  const stars = rec.firstTry === rec.total ? 3 : rec.passed === rec.total ? 2 : 1;
+  const stars = rec.total > 0 && rec.firstTry === rec.total ? 3 : rec.passed === rec.total ? 2 : 1;
   const hintN = rec.passed - rec.firstTry;
   const wrongN = rec.total - rec.passed;
   const starsRow = [1, 2, 3].map(i =>
@@ -523,7 +523,7 @@ function renderCalendar() {
     const key = calY + "-" + String(calM + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
     const r = records[key];
     let cls = "";
-    if (r) cls = r.passed === r.total ? (r.firstTry === r.total ? "c3" : "c2") : "c1";
+    if (r) cls = r.total > 0 && r.passed === r.total ? (r.firstTry === r.total ? "c3" : "c2") : "c1";
     cells += '<div class="cal-cell ' + (key === today ? "today " : "") + cls + '">' + d +
       (r ? '<span class="cal-badge">' + r.passed + "/" + r.total + "</span>" : "") + "</div>";
   }
