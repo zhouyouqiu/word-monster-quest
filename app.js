@@ -170,6 +170,17 @@ function startDaily() {
   render();
 }
 
+function startReplay() {
+  const rec = records[today];
+  if (!rec) return;
+  session = {
+    mode: "replay", level: rec.level,
+    items: LEVELS[rec.level - 1].map(([w, m]) => ({ w, m, answers: answersOf(w) })),
+    idx: 0, tries: 0, revealed: false, lock: false, hits: 0, miss: 0
+  };
+  render();
+}
+
 function startReview() {
   const items = Object.entries(wrongbook).map(([w, v]) => ({ w, m: v.m, answers: answersOf(w) }));
   for (let i = items.length - 1; i > 0; i--) {
@@ -204,10 +215,12 @@ function submitAnswer(input) {
     popTxt(session.mode === "review" ? "收服！" : "+1");
     if (session.mode === "daily") {
       session.results.push({ w: it.w, m: it.m, state: session.tries === 0 ? "first" : "hint" });
-    } else {
+    } else if (session.mode === "review") {
       delete wrongbook[it.w];
       session.mastered++;
       saveAll();
+    } else {
+      session.hits++;
     }
     setTimeout(nextItem, 650);
   } else {
@@ -248,14 +261,18 @@ function revealAnswer() {
   session.lock = false;
   if (session.mode === "daily") {
     session.results.push({ w: it.w, m: it.m, state: "wrong" });
-  } else {
+  } else if (session.mode === "review") {
     session.stillWrong++;
+  } else {
+    session.miss++;
   }
-  const wb = wrongbook[it.w] || { m: it.m, count: 0, lastWrong: null };
-  wb.count++;
-  wb.lastWrong = today;
-  wrongbook[it.w] = wb;
-  saveAll();
+  if (session.mode !== "replay") {
+    const wb = wrongbook[it.w] || { m: it.m, count: 0, lastWrong: null };
+    wb.count++;
+    wb.lastWrong = today;
+    wrongbook[it.w] = wb;
+    saveAll();
+  }
 
   const m = $("#monster");
   if (m) m.classList.add("escape");
@@ -330,6 +347,22 @@ function render() {
 function renderToday() {
   const el = $("#view-today");
   if (session && session.mode === "daily") {
+    el.innerHTML = questionHTML();
+    wireQuestion(el);
+    return;
+  }
+  if (session && session.mode === "replay") {
+    if (session.idx >= session.items.length) {
+      el.innerHTML =
+        '<div class="panel center empty-pad">' +
+        '<p class="eyebrow">重闯完成</p>' +
+        '<div class="score-line num">' + session.hits + "<small> / " + session.items.length + "</small></div>" +
+        '<p class="tip">本次为练习，今日成绩保持不变</p>' +
+        '<div style="margin-top:14px"><button class="btn" id="btn-back">返回</button></div>' +
+        "</div>";
+      $("#btn-back", el).onclick = () => { session = null; render(); };
+      return;
+    }
     el.innerHTML = questionHTML();
     wireQuestion(el);
     return;
@@ -409,7 +442,11 @@ function doneHTML(rec) {
     (hintN ? " · 破绽击败 " + hintN + " 只" : "") +
     (wrongN ? " · 逃脱 " + wrongN + " 只已进图鉴" : " · 零逃脱") + "</p>" +
     '<p class="countdown" style="margin-top:10px">下一关解锁还有 <b id="cd">--:--:--</b></p>' +
-    '<div style="margin-top:14px"><button class="btn" id="btn-recap">查看战报</button></div>' +
+    '<div style="margin-top:14px;display:flex;gap:10px;justify-content:center">' +
+    '<button class="btn" id="btn-recap">查看战报</button>' +
+    '<button class="btn ghost" id="btn-replay">重新闯关</button>' +
+    "</div>" +
+    '<p class="tip" style="margin-top:8px">重新闯关为练习模式，不计入成绩与图鉴</p>' +
     "</div>" +
     '<div class="panel battle-log" id="recap" hidden>' +
     '<p class="eyebrow">战报 · 第 ' + rec.level + " 关</p>" +
@@ -423,6 +460,7 @@ function wireDone(el, rec) {
     const r = $("#recap", el);
     r.hidden = !r.hidden;
   };
+  $("#btn-replay", el).onclick = startReplay;
   const cd = $("#cd", el);
   const tick = () => {
     const now = new Date();
@@ -449,7 +487,7 @@ function questionHTML() {
   return (
     '<div class="panel">' +
     '<div class="hud">' +
-    '<span class="lv num">' + (session.mode === "daily" ? "第 " + session.level + " 关" : "图鉴再战") + "</span>" +
+    '<span class="lv num">' + (session.mode === "daily" ? "第 " + session.level + " 关" : session.mode === "replay" ? "重闯 · 第 " + session.level + " 关" : "图鉴再战") + "</span>" +
     '<span class="hearts" id="hearts">' + heartsHTML() + "</span>" +
     '<span class="cnt num">' + (session.idx + 1) + " / " + total + "</span>" +
     "</div>" +
