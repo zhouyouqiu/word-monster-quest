@@ -109,6 +109,14 @@ function popTxt(txt) {
 
 /* ================= 存档 ================= */
 const records = store.get("dv_records", {});      // { date: {level,total,firstTry,passed,words:[[w,m,state]]} }
+/* 清理历史空记录（旧版"下一个"按钮未隐藏时可跳过全部单词，产生 total=0 的成绩） */
+{
+  let dirty = false;
+  for (const d of Object.keys(records)) {
+    if (!records[d].total) { delete records[d]; dirty = true; }
+  }
+  if (dirty) store.set("dv_records", records);
+}
 const progress = store.get("dv_progress", { currentLevel: 1 });
 const wrongbook = store.get("dv_wrongbook", {});  // { word: {m,count,lastWrong} }
 function saveAll() {
@@ -380,7 +388,7 @@ function renderToday() {
 }
 
 function doneHTML(rec) {
-  const stars = rec.total > 0 && rec.firstTry === rec.total ? 3 : rec.passed === rec.total ? 2 : 1;
+  const stars = rec.total > 0 ? (rec.firstTry === rec.total ? 3 : rec.passed === rec.total ? 2 : 1) : 1;
   const hintN = rec.passed - rec.firstTry;
   const wrongN = rec.total - rec.passed;
   const starsRow = [1, 2, 3].map(i =>
@@ -475,7 +483,7 @@ function wireQuestion(el) {
       if (!session.revealed) submitAnswer(input);
     }
   });
-  $("#q-next", el).onclick = nextItem;
+  $("#q-next", el).onclick = () => { if (session.revealed) nextItem(); };
   if (card) card.addEventListener("keydown", e => {
     if (e.key === "Enter" && session.revealed) {
       e.preventDefault();

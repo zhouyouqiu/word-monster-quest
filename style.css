@@ -157,6 +157,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .q-answer { text-align: center; margin: 12px 0 4px; font-size: 1.02rem; line-height: 1.7; }
 .q-answer b { font-family: var(--mono); color: var(--coral); font-size: 1.15rem; letter-spacing: .04em; }
 #q-next { display: block; margin: 12px auto 0; }
+#q-next[hidden] { display: none; }   /* display:block 会压过 hidden 属性，必须显式关掉 */
+.tab-badge[hidden] { display: none; }
 
 /* ---- 今日：关卡门 ---- */
 .hero-num {
