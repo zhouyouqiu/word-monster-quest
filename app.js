@@ -1,6 +1,16 @@
 "use strict";
 
 /* ================= 基础工具 ================= */
+/* iOS Safari 的 dvh 首次布局取值错误（底部空一截，滚动一下才恢复）：
+   用 visualViewport 实测高度注入 --app-h，工具栏/键盘变化即时更新 */
+function setAppH() {
+  document.documentElement.style.setProperty("--app-h", window.visualViewport.height + "px");
+}
+if (window.visualViewport) {
+  setAppH();
+  window.visualViewport.addEventListener("resize", setAppH);
+}
+
 const $ = (sel, el = document) => el.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
