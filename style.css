@@ -221,6 +221,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .cal-cell.c1 { background: var(--coral); color: #2a0d0d; border-color: #2a0d0d; }
 .cal-badge { font-size: .55rem; margin-top: 1px; }
 
+/* ---- 试炼场（选关盘）---- */
+.lv-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.lv-cell {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: .78rem; color: var(--ink);
+  background: var(--panel2); border: 2px solid var(--line);
+  padding: 0; cursor: pointer;
+}
+.lv-cell:active { transform: translate(1px, 1px); }
+.lv-cell.cur { border-color: var(--gold); border-style: dashed; }
+.lv-cell.c3 { background: var(--gold); color: #1b1502; border-color: #1b1502; }
+.lv-cell.c2 { background: var(--leaf); color: #10281a; border-color: #10281a; }
+.lv-cell.c1 { background: var(--coral); color: #2a0d0d; border-color: #2a0d0d; }
+
 /* ---- 图鉴 ---- */
 .dex-row {
   display: flex; align-items: center; gap: 10px;

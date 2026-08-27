@@ -157,7 +157,7 @@ function calcStreak() {
 }
 
 /* ================= 会话（战斗进行中） ================= */
-let session = null;   // {mode:'daily'|'review', level, items:[{w,m,answers}], idx, tries, revealed, lock, results|mastered/stillWrong}
+let session = null;   // {mode:'daily'|'review'|'replay'|'practice', level, items:[{w,m,answers}], idx, tries, revealed, lock, results|mastered+stillWrong|hits+miss}
 let cdTimer = null;
 
 function startDaily() {
@@ -170,14 +170,25 @@ function startDaily() {
   render();
 }
 
+/* 重闯/试炼共用：纯练习会话，完全不改任何存档 */
+function buildPractice(level, mode) {
+  session = {
+    mode, level,
+    items: LEVELS[level - 1].map(([w, m]) => ({ w, m, answers: answersOf(w) })),
+    idx: 0, tries: 0, revealed: false, lock: false, hits: 0, miss: 0
+  };
+}
+
 function startReplay() {
   const rec = records[today];
   if (!rec) return;
-  session = {
-    mode: "replay", level: rec.level,
-    items: LEVELS[rec.level - 1].map(([w, m]) => ({ w, m, answers: answersOf(w) })),
-    idx: 0, tries: 0, revealed: false, lock: false, hits: 0, miss: 0
-  };
+  buildPractice(rec.level, "replay");
+  render();
+}
+
+function startPractice(n) {
+  if (session && session.mode === "daily" && !confirm("开始试炼将中断本关，确定？")) return;
+  buildPractice(n, "practice");
   render();
 }
 
@@ -266,7 +277,7 @@ function revealAnswer() {
   } else {
     session.miss++;
   }
-  if (session.mode !== "replay") {
+  if (session.mode === "daily" || session.mode === "review") {
     const wb = wrongbook[it.w] || { m: it.m, count: 0, lastWrong: null };
     wb.count++;
     wb.lastWrong = today;
@@ -317,7 +328,7 @@ function finishSession() {
 }
 
 /* ================= 视图渲染 ================= */
-const VIEWS = ["today", "stats", "calendar", "wrongbook"];
+const VIEWS = ["today", "stats", "calendar", "wrongbook", "practice"];
 let calY, calM;
 {
   const t = new Date(today + "T12:00:00");
@@ -340,7 +351,7 @@ function render() {
   badge.hidden = !n;
   const st = calcStreak().cur;
   $("#hdr-streak").innerHTML = st > 0 ? px("flame", 6) + "<b>×" + st + "</b>" : "";
-  ({ today: renderToday, stats: renderStats, calendar: renderCalendar, wrongbook: renderWrongbook })[v]();
+  ({ today: renderToday, stats: renderStats, calendar: renderCalendar, wrongbook: renderWrongbook, practice: renderPractice })[v]();
 }
 
 /* ---- 今日（闯关） ---- */
@@ -487,7 +498,11 @@ function questionHTML() {
   return (
     '<div class="panel">' +
     '<div class="hud">' +
-    '<span class="lv num">' + (session.mode === "daily" ? "第 " + session.level + " 关" : session.mode === "replay" ? "重闯 · 第 " + session.level + " 关" : "图鉴再战") + "</span>" +
+    '<span class="lv num">' + (session.mode === "daily"
+      ? "第 " + session.level + " 关"
+      : session.mode === "review"
+        ? "图鉴再战"
+        : (session.mode === "replay" ? "重闯" : "试炼") + " · 第 " + session.level + " 关") + "</span>" +
     '<span class="hearts" id="hearts">' + heartsHTML() + "</span>" +
     '<span class="cnt num">' + (session.idx + 1) + " / " + total + "</span>" +
     "</div>" +
@@ -635,6 +650,49 @@ function renderWrongbook() {
     '<button class="btn primary big" id="btn-review-start">再战词怪（' + keys.length + " 只）</button></div>" +
     "</div>";
   $("#btn-review-start", el).onclick = startReview;
+}
+
+/* ---- 试炼场（任选一关练手，完全不改存档） ---- */
+function renderPractice() {
+  const el = $("#view-practice");
+  if (session && session.mode === "practice") {
+    if (session.idx >= session.items.length) {
+      el.innerHTML =
+        '<div class="panel center empty-pad">' +
+        '<p class="eyebrow">试炼完成</p>' +
+        '<div class="score-line num">' + session.hits + "<small> / " + session.items.length + "</small></div>" +
+        '<p class="tip">本次为试炼，不计成绩、不进图鉴</p>' +
+        '<div style="margin-top:14px"><button class="btn" id="btn-back">返回</button></div>' +
+        "</div>";
+      $("#btn-back", el).onclick = () => { session = null; render(); };
+      return;
+    }
+    el.innerHTML = questionHTML();
+    wireQuestion(el);
+    return;
+  }
+  const best = {};   // level -> 历史最优颜色（c3 > c2 > c1，重复闯同一关取最好成绩）
+  const rank = { c1: 1, c2: 2, c3: 3 };
+  for (const d of Object.keys(records)) {
+    const r = records[d];
+    if (!r.total) continue;
+    const c = r.passed === r.total ? (r.firstTry === r.total ? "c3" : "c2") : "c1";
+    if (!best[r.level] || rank[c] > rank[best[r.level]]) best[r.level] = c;
+  }
+  const cur = progress.currentLevel;
+  const cells = LEVELS.map((_, i) => {
+    const n = i + 1;
+    const cls = ((best[n] || "") + (n === cur ? " cur" : "")).trim();
+    return '<button class="lv-cell' + (cls ? " " + cls : "") + '" data-lv="' + n + '">' + n + "</button>";
+  }).join("");
+  el.innerHTML =
+    '<div class="panel">' +
+    '<p class="eyebrow">试炼场</p>' +
+    '<p class="tip" style="margin:0 0 10px">任选一关练手 · 不计成绩 · 不进图鉴</p>' +
+    '<div class="lv-grid">' + cells + "</div>" +
+    '<p class="tip">金 = 三星 · 绿 = 全通过 · 红 = 有逃脱 · 虚线框 = 当前进度</p>' +
+    "</div>";
+  el.querySelectorAll(".lv-cell").forEach(b => { b.onclick = () => startPractice(+b.dataset.lv); });
 }
 
 /* ================= 启动 ================= */

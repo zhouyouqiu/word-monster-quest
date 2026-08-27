@@ -100,6 +100,20 @@ const test = `
   ok("重闯不改变成绩", JSON.stringify(records[today]) === recBefore);
   ok("重闯不改图鉴", JSON.stringify(wrongbook) === wbBefore);
 
+  // ---- 试炼：任选一关（第 50 关），同样不改存档 ----
+  startPractice(50);
+  ok("试炼会话建立（第 50 关 14 词）", session && session.mode === "practice" && session.level === 50 && session.items.length === 14);
+  ok("试炼取词与第 50 关一致", session.items[0].w === LEVELS[49][0][0] && session.items[13].w === LEVELS[49][13][0]);
+  input.value = session.items[0].answers[0]; submitAnswer(input);
+  await sleep(750);
+  input.value = "zzz"; submitAnswer(input);
+  input.value = "yyy"; submitAnswer(input);
+  nextItem();
+  ok("试炼计命中/未中", session.hits === 1 && session.miss === 1);
+  session = null; render();
+  ok("试炼不改变成绩", JSON.stringify(records[today]) === recBefore);
+  ok("试炼不改图鉴", JSON.stringify(wrongbook) === wbBefore);
+
   // ---- streak ----
   ok("streak cur=1 best=1", calcStreak().cur === 1 && calcStreak().best === 1);
   // 模拟昨天也有记录

@@ -10,7 +10,7 @@
 ## 文件
 | 文件 | 说明 |
 | --- | --- |
-| `app.js` | 全部逻辑；hash 路由 4 视图 today/stats/calendar/wrongbook |
+| `app.js` | 全部逻辑；hash 路由 5 视图 today/practice/stats/calendar/wrongbook |
 | `style.css` | FC 像素 RPG 风：3px 硬边框、零圆角、硬投影 |
 | `data.js` | 113 关 1580 词，由 `gen_data.py` 生成（词表源：`~/Downloads/初中英语1600词汇_文字版.txt` 第一部分，脚本内为绝对路径） |
 | `test_game.js` | 无头回归测试（stub DOM/localStorage），见下 |
@@ -18,7 +18,7 @@
 ## 游戏规则（改动前必读）
 - 顺序闯关：每天一关（`progress.currentLevel`），当天存在 `records[today]` 即已完成
 - 每词两次机会：错一次显示首字母提示；再错公布答案并记入错词本
-- `session` 三种模式：**daily**（计分）/ **review**（图鉴再战：答对移出错词本，答错 count+1）/ **replay**（重闯练习：**完全不改任何存档**）
+- `session` 四种模式：**daily**（计分）/ **review**（图鉴再战：答对移出错词本，答错 count+1）/ **replay**（重闯当天关）与 **practice**（试炼场任选一关）——重闯/试炼共用 `buildPractice()`，**完全不改任何存档**（`revealAnswer` 写错词本仅限 daily/review）
 - 星级：全一次对=3 · 全通过=2 · 通过一部分=1 · 全错=0；判定必须带 `total > 0` 防御（0/0 空记录曾误判三星）
 - 日历配色：c1 红=有错 · c2 绿=全通过 · c3 金=全一次通过
 - 记录 schema：`{level,total,firstTry,passed,words:[[w,m,state]]}`，state ∈ `first`/`hint`/`wrong`
@@ -34,7 +34,7 @@
 ```
 node test_game.js
 ```
-24 项断言覆盖：判定规则、每日计分、关卡推进、错词本增删、streak、重闯不改存档、跳词防御、星级边界。改 `app.js` 逻辑后必跑。注意：结算页 `cdTimer` 的 `setInterval` 会保活 node，输出 `---- done ----` 后 Ctrl-C 即可。
+29 项断言覆盖：判定规则、每日计分、关卡推进、错词本增删、streak、重闯/试炼不改存档、跳词防御、星级边界。改 `app.js` 逻辑后必跑。注意：结算页 `cdTimer` 的 `setInterval` 会保活 node，输出 `---- done ----` 后 Ctrl-C 即可。
 
 ## 约定
 - UI 文案中文、游戏语汇（词怪/图鉴/连击/收服）；commit message 英文、conventional commits
