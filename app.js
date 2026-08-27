@@ -65,6 +65,38 @@ const SPRITES = {
     pal: { R: "#ff6b5d", W: "#ffe9e0", F: "#ffe8b0", D: "#3a2410" },
     rows: ["..RRRRRR..", ".RRWRRWRR.", "RRRRRRRRRR", ".FFFFFFFF.", ".FDFFFFDF.", ".FFFFFFFF.", "..FFFFFF.."]
   },
+  cyclops: {
+    pal: { a: "#8a7bff", b: "#dff3ff", c: "#223555", d: "#ffcd4d" },
+    rows: [".daaaaaad.", ".aaaaaaaa.", ".abbccbba.", ".abbccbba.", ".aaaaaaaa.", ".aaaccaaa.", "..aaaaaa..", "..aa..aa.."]
+  },
+  skeleton: {
+    pal: { a: "#dff3ff", b: "#223555", c: "#ffcd4d" },
+    rows: ["..aaaaaa..", ".abbaabba.", ".abbaabba.", ".aaabbaaa.", "caaaaaaaac", "..aabbaa..", "..aabbaa..", "..aa..aa.."]
+  },
+  spider: {
+    pal: { a: "#8a7bff", b: "#223555", c: "#dff3ff" },
+    rows: [".b......b.", ".bb....bb.", "b.aaaaaa.b", "b.acaaca.b", "b.acaaca.b", "b.aaaaaa.b", ".b.aaaa.b.", "..b....b.."]
+  },
+  crab: {
+    pal: { a: "#ff5d5d", b: "#223555" },
+    rows: ["aaa....aaa", "a.a....a.a", ".a.aaaa.a.", ".a.b..b.a.", ".aaaaaaaa.", "..a.aa.a..", "..a.aa.a..", "...a..a..."]
+  },
+  squid: {
+    pal: { a: "#ff5d5d", b: "#dff3ff", c: "#223555" },
+    rows: ["...aaaa...", "..aaaaaa..", ".abbaabba.", ".abcaacba.", ".aaaaaaaa.", ".a.a..a.a.", "a..a..a..a", "a..a..a..a"]
+  },
+  cobra: {
+    pal: { a: "#43d17c", b: "#ffcd4d", c: "#223555" },
+    rows: ["aa......aa", "aaaaaaaaaa", "aaabaabaaa", "aaabaabaaa", ".aaccccaa.", "..aa..aa..", ".aaaaaaaa.", ".a......a."]
+  },
+  dragon: {
+    pal: { a: "#ff5d5d", b: "#ffcd4d", c: "#8a7bff", d: "#223555" },
+    rows: ["b..aaaa..b", "ccaaaaaacc", "ccadaadacc", "ccaaaaaacc", ".caabbaac.", "..aaaaaa..", "..a.aa.a..", "..aa..aa.."]
+  },
+  bee: {
+    pal: { a: "#ffcd4d", b: "#223555", c: "#dff3ff" },
+    rows: [".c......c.", ".cc....cc.", ".ccaaaa.cc", "c.abaaba.c", ".aabbbbaa.", ".aaaaaaaa.", ".aabbbbaa.", "....bb...."]
+  },
   heart: { pal: { R: "#ff5d5d", W: "#ffb3b0" }, rows: HEART_ROWS },
   heart0: { pal: { R: "#34345c", W: "#3f3f6e" }, rows: HEART_ROWS },
   star: { pal: { Y: "#ffcd4d" }, rows: STAR_ROWS },
@@ -86,16 +118,32 @@ function px(name, u = 7) {
   return '<span class="sprite" style="width:' + w + "px;height:" + h + 'px">' +
     '<i style="width:' + u + "px;height:" + u + "px;box-shadow:" + sh.join(",") + '"></i></span>';
 }
-const MONSTERS = [
-  { key: "slime", name: "史莱姆" },
-  { key: "ghost", name: "小幽灵" },
-  { key: "bat", name: "蝙蝠怪" },
-  { key: "shroom", name: "毒蘑菇" }
+const CUTE_MONSTERS = [            // 词头 ≤4 字母
+  { key: "slime", name: "史莱姆" }, { key: "spider", name: "小蜘蛛" },
+  { key: "crab", name: "螃蟹怪" }, { key: "bee", name: "毒黄蜂" }
 ];
+const MID_MONSTERS = [             // 词头 5-7 字母
+  { key: "ghost", name: "小幽灵" }, { key: "bat", name: "蝙蝠怪" },
+  { key: "shroom", name: "毒蘑菇" }, { key: "squid", name: "章鱼怪" }
+];
+const BOSS_MONSTERS = [            // 词头 ≥8 字母
+  { key: "cyclops", name: "独眼怪" }, { key: "skeleton", name: "骷髅兵" },
+  { key: "dragon", name: "喷火龙" }, { key: "cobra", name: "眼镜王蛇" }
+];
+const MONSTERS = [...CUTE_MONSTERS, ...MID_MONSTERS, ...BOSS_MONSTERS];
 function monsterFor(w) {
+  const t = headword(w);
   let h = 0;
-  for (const c of headword(w)) h = (h * 31 + c.codePointAt(0)) >>> 0;
-  return MONSTERS[h % MONSTERS.length];
+  for (const c of t) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  const pool = t.length <= 4 ? CUTE_MONSTERS : t.length <= 7 ? MID_MONSTERS : BOSS_MONSTERS;
+  return pool[h % pool.length];
+}
+/* 关卡守门怪按进度分档（113 关三等分），与词长分档同一心智模型 */
+function gateMonster(lv) {
+  let h = 0;
+  for (const c of "关卡" + lv) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  const pool = lv <= 37 ? CUTE_MONSTERS : lv <= 75 ? MID_MONSTERS : BOSS_MONSTERS;
+  return pool[h % pool.length];
 }
 function popTxt(txt) {
   const st = $("#stage");
@@ -405,7 +453,7 @@ function renderToday() {
   }
   const lv = progress.currentLevel, n = LEVELS[lv - 1].length;
   const st = calcStreak().cur;
-  const mon = monsterFor("关卡" + lv);
+  const mon = gateMonster(lv);
   const previewRows = LEVELS[lv - 1].map(([w, m]) =>
     '<div class="row">' + px(monsterFor(w).key, 5) + "<div><b>" + esc(w) +
     '</b> <span class="wl-m">' + esc(m) + "</span></div></div>").join("");

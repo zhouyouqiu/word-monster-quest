@@ -23,6 +23,7 @@
 - 日历配色：c1 红=有错 · c2 绿=全通过 · c3 金=全一次通过
 - 记录 schema：`{level,total,firstTry,passed,words:[[w,m,state]]}`，state ∈ `first`/`hint`/`wrong`
 - 答案判定：`norm()` 归一小写/空格/弯直引号；7 个特殊词条（`a=b`、`X（Y）` 形式）两侧都算对（`answersOf()`）
+- 词怪分档：词头 ≤4 字母→小怪池 · 5-7→中怪池 · ≥8→首领池（12 只，`monsterFor` 池内哈希，**同词永远同怪**）；关卡守门怪按 113 关三等分（1-37/38-75/76-113）同规则分档（`gateMonster`）
 - 启动时清理 `total=0` 的历史脏记录
 
 ## 踩过的坑（勿重蹈）
@@ -34,7 +35,7 @@
 ```
 node test_game.js
 ```
-29 项断言覆盖：判定规则、每日计分、关卡推进、错词本增删、streak、重闯/试炼不改存档、跳词防御、星级边界。改 `app.js` 逻辑后必跑。注意：结算页 `cdTimer` 的 `setInterval` 会保活 node，输出 `---- done ----` 后 Ctrl-C 即可。
+36 项断言覆盖：判定规则、每日计分、关卡推进、错词本增删、streak、重闯/试炼不改存档、跳词防御、星级边界、词怪分档与图鉴完整性。改 `app.js` 逻辑后必跑。注意：结算页 `cdTimer` 的 `setInterval` 会保活 node，输出 `---- done ----` 后 Ctrl-C 即可。
 
 ## 约定
 - UI 文案中文、游戏语汇（词怪/图鉴/连击/收服）；commit message 英文、conventional commits

@@ -134,6 +134,24 @@ const test = `
   ok("0/14 记录 = 0 星", html0.split('"earned"').length - 1 === 0);
   ok("14/14 全一次 = 3 星", doneHTML({ level: 1, total: 14, firstTry: 14, passed: 14, words: [] }).split('"earned"').length - 1 === 3);
 
+  // ---- 词怪图鉴扩容 & 分档 ----
+  const CUTE_KEYS = ["slime", "spider", "crab", "bee"];
+  const MID_KEYS = ["ghost", "bat", "shroom", "squid"];
+  const BOSS_KEYS = ["cyclops", "skeleton", "dragon", "cobra"];
+  ok("图鉴 12 只且键唯一", MONSTERS.length === 12 && new Set(MONSTERS.map(m => m.key)).size === 12);
+  let sprOk = true;
+  for (const m of MONSTERS) {
+    const s = SPRITES[m.key];
+    if (!s || !s.rows.length) sprOk = false;
+    else for (const r of s.rows) for (const ch of r) if (ch !== "." && !s.pal[ch]) sprOk = false;
+  }
+  ok("12 只精灵定义完整（字符均在调色板内）", sprOk);
+  ok("短词→小怪池", CUTE_KEYS.includes(monsterFor("cat").key) && CUTE_KEYS.includes(monsterFor("time").key));
+  ok("中词→中怪池", MID_KEYS.includes(monsterFor("house").key) && MID_KEYS.includes(monsterFor("monster").key));
+  ok("长词→首领池", BOSS_KEYS.includes(monsterFor("notebook").key) && BOSS_KEYS.includes(monsterFor("beautiful").key));
+  ok("同词同怪（含别名归一）", monsterFor("toward（s）").key === monsterFor("toward").key && monsterFor("chocolate").key === monsterFor("chocolate").key);
+  ok("守门怪按关卡分档", CUTE_KEYS.includes(gateMonster(2).key) && MID_KEYS.includes(gateMonster(50).key) && BOSS_KEYS.includes(gateMonster(100).key));
+
   console.log("---- done ----");
 })().catch(e => { console.error("TEST FAIL", e); process.exit(1); });
 `;
